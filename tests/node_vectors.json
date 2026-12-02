@@ -1,0 +1,9 @@
+{
+  "token": "tls1.4S2QMXk2fkqckH2Wa_ivN3ctM_bBZkaArkERi44tPlAK7OIQh_UWluCuMeK0kaOmTuSiBmxfsU0x5hemcErG3sjTrrVo_YuXONVGJhmMf-FVkl5WkrDreRD3uWBMsxGQKL6OH_D7YBcH39PH0IKP8NISG5A",
+  "chunkKey": "f07fc87138b0c8164a33eabddc40239685d731f6618a9a607bf2a149d586feba",
+  "manifestKey": "75ec393e4fd8238359bd444efb4599cd440a0728215b0a9ee3f900a4bc45f135",
+  "check": "2e2775f02afaf8002de9773f1c4d090ac4e06a6de9bf41078c98b12b49b8f5cc",
+  "ctr": "fd47fa9186f9b72efec427b574bd8827e12a9ff7bbdd",
+  "manifest": "{\n  \"v\": 2,\n  \"id\": \"telstore-20260905-7f3a91\",\n  \"name\": \"a \\\"b\\\".tar\",\n  \"size\": 10,\n  \"chunkSize\": 6,\n  \"createdAt\": \"2026-09-05T10:00:00.000Z\",\n  \"note\": \"nöte\",\n  \"enc\": {\n    \"salt\": \"00112233445566778899aabbccddeeff\",\n    \"hint\": \"the usual\",\n    \"sealed\": \"ejCQUmw2IqWccLvqAdr9Hb5f8D6J1d3jySJwLpg1iaAUuHTdHo8nvevZuhI36uIssXUJ/nXk+jI6ze2uXrU0lwfEnE2h7dirDbhhykhT/SscOPhszjRrURlaHsTFZYR7BvOdcxHlG0h6TqmfRL4laVUbj4CHUDpc6oGiN8eHq2uWgV8t/j4EpQz300xnS7PlR5p7I2FvuCombLln2LtmCWEqY+eguyIhT7tD8+7GucpcPDs=\"\n  },\n  \"chunks\": [\n    {\n      \"i\": 0,\n      \"msgId\": 5,\n      \"size\": 6,\n      \"sha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\n      \"iv\": \"0102030405060708\"\n    },\n    {\n      \"i\": 1,\n      \"msgId\": 6,\n      \"size\": 4,\n      \"sha256\": \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\n      \"iv\": \"1112131415161718\"\n    }\n  ]\n}\n",
+  "caption": "📄 a \"b\".tar\n💾 1.3 KB · 1 chunk\n🆔 telstore-20260905-7f3a91\n📅 2026-09-05 10:00 UTC\n📝 nöte\n🔒 encrypted\n💡 the usual\n\n↩ npx telstore restore telstore-20260905-7f3a91\n#telstore"
+}

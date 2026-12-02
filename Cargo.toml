@@ -1,0 +1,45 @@
+[package]
+name = "telstore"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+description = "Split large files into chunks, store them on Telegram, and restore them byte-for-byte"
+license = "MIT"
+authors = ["shovity"]
+repository = "https://github.com/shovity/telstore"
+homepage = "https://github.com/shovity/telstore#readme"
+readme = "README.md"
+keywords = ["telegram", "backup", "mtproto", "chunk", "cli"]
+categories = ["command-line-utilities", "filesystem"]
+include = ["src/**/*", "tests/**/*", "README.md", "LICENSE", "Cargo.toml"]
+
+[[bin]]
+name = "telstore"
+path = "src/main.rs"
+
+[dependencies]
+aes = "0.9.4"
+aes-gcm = "0.11.1"
+anyhow = "1.0.105"
+async-trait = "0.1.92"
+base64 = "0.23.1"
+crossterm = "0.29.0"
+ctr = "0.10.1"
+grammers-client = "0.12.0"
+grammers-mtsender = "0.12.0"
+grammers-session = { version = "0.12.0", default-features = false }
+hex = "0.4.3"
+hkdf = "0.13.0"
+hmac = "0.13.0"
+log = "0.4"
+rand = "0.10.4"
+scrypt = "0.12.0"
+serde_json = { version = "1.0.154", features = ["preserve_order"] }
+sha1 = "0.11.0"
+sha2 = "0.11.3"
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "process", "fs", "io-util", "signal", "time", "sync"] }
+unicode-normalization = "0.1.26"
+
+# scrypt at N=65536 takes seconds unoptimised; dependencies are built optimised even in dev.
+[profile.dev.package."*"]
+opt-level = 3

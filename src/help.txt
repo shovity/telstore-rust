@@ -1,0 +1,113 @@
+telstore — split large files into chunks and store them on Telegram
+
+Usage:
+  telstore login                      Log in to Telegram, only needed once
+  telstore <file|folder|pattern>...   Split files and upload them to Telegram
+  telstore <name> -- <command>...     Store what a command writes, under <name>
+  telstore tarc <name> <path>...      Archive paths with tar and store the archive
+  telstore tarx <backup-id>           Restore a backup and extract it with tar
+  telstore restore <id> -- <cmd>...   Restore onto a command instead of a file
+  telstore list                       List the backups stored in the destination
+  telstore list --search <text>       List only the backups that text appears in
+  telstore restore <backup-id>...     Download the chunks and reassemble the files
+  telstore verify <backup-id>...      Check that a backup's chunks are all still in the chat
+  telstore delete <backup-id>...      Remove backups' chunks and manifests from the chat
+  telstore join <manifest.json>       Reassemble chunks you downloaded by hand, offline
+  telstore status                     Show the account, the destination and unfinished uploads and restores
+  telstore config                     Show every setting and where its value comes from
+  telstore logout                     Remove the saved session
+  telstore down                       Remove everything telstore keeps on this machine
+
+Running on a machine you do not trust:
+  telstore token                      Print a session token for another machine
+  telstore login --token              Log in there by pasting one, session stays sealed
+
+Several files in one run go one after another over a single connection, each becoming its own
+backup. A folder means the files one level inside it, and a pattern means the names it matches
+— the shell usually expands those itself, so quote one to hand it to telstore intact. More than
+one file is listed and confirmed before the first byte goes out. Run telstore again with only
+the files that are left to carry on after an interruption.
+
+A name followed by -- makes the backup out of what a command writes, so nothing has to be on
+disk first: telstore a.tar -- tar cf - ./a. The manifest goes out only if that command's
+output ended and the command exited 0 — an end after a crash looks exactly like an end after
+success, and running the command is how telstore tells them apart. A backup made this way
+cannot be resumed, so a run that fails, and a Ctrl-C, remove the chunks already sent rather
+than keeping them for a second run there will never be. No shell stands in between: a pipeline
+goes in as -- bash -c 'set -o pipefail; ...', which is also where compression or encryption
+belongs. The pipefail is not decoration — a shell reports the last command's exit status, so
+without it a producer that dies halfway through a pipeline still exits 0 and the manifest goes
+out for a truncated backup.
+
+tarc and tarx are the common case written out once: "telstore tarc a.tar.gz ./dir"
+is "telstore a.tar.gz -- tar czf - ./dir", and tarx is the same for "restore <id> --
+tar xzf -". telstore prints the long form as it runs, so the shortcut teaches what it is
+short for. tarc always compresses, so it makes the name say so: a.tar becomes a.tar.gz,
+and a name with no tar in it at all gets .tar.gz. --verbose adds tar's own file listing
+to both. For tarx, --out is the directory it extracts into, and tar's own semantics apply
+there: it overwrites files already in it without asking, unlike restore's one-file [y/N]
+prompt — --out is how you aim it somewhere empty instead. Anything beyond archiving
+the paths — -C, --exclude, a pipeline, another compressor — is what -- is still for.
+
+down is logout taken all the way: it removes ~/.telstore entirely — the session, the api_id
+and api_hash, every setting and every resume record — and asks once before it does. It opens
+no connection and deletes nothing from Telegram: the backups stay in the chat, and the session
+stays alive on Telegram's side until you terminate it under Settings → Devices.
+
+restore, verify and delete take several ids the same way: one connection, one line each, and
+an exit code that reports any that failed. delete shows everything it is about to destroy and
+asks once. verify downloads nothing: it asks the chat whether every chunk message is still
+there at the length the manifest records, which is what restore would need.
+
+join is restore without Telegram, for chunks you downloaded yourself — from Telegram web, say.
+Put the manifest and every <id>.partNNNN file in one folder under the names they have in the
+chat, and point join at the manifest. It needs no login and opens no connection, and it checks
+each chunk's size and sha256 against the manifest before the file takes its real name.
+
+Settings:
+  telstore config <name>              Print one setting's value
+  telstore config <name> <value>      Change it for good
+  telstore config <name> --unset      Drop it and fall back to the default
+
+  chat                 Where backups go: @username, -100123..., or me. No default.
+  chunkSize            Size of each chunk, default 1800MB. Examples: 1.8GB, 500MB.
+  uploadConcurrency    512KB parts sent in parallel, default 32, max 64.
+  downloadConcurrency  8MB slices fetched in parallel, default 8, max 64.
+  limit                How many backups list shows, default 20.
+  verbose              Show Telegram connection logs, default false.
+
+Options apply to one run and are never saved. Use config to change a setting for good.
+  --chat <chat>               Destination for this run only.
+  --chunk-size <n>            Chunk size for this run only. An unfinished backup keeps the
+                              size it started with.
+  --upload-concurrency <n>    512KB parts in parallel while uploading, this run only.
+  --download-concurrency <n>  8MB slices in parallel while restoring, this run only.
+  --out <path>                Where to write the restored or joined file. Defaults to the
+                              basename in the manifest, and works with one backup id only.
+  --note <text>               A note to store with the upload. It goes into the manifest and
+                              onto the manifest message, where Telegram's own search can find
+                              it, and every file of a batch gets the same one. A note with
+                              spaces in it has to be quoted — --note "march archive" — or the
+                              shell hands the words after the first to telstore as more files
+                              to upload.
+  --encrypt                   Encrypt the contents with a password before they leave this
+                              machine. Asks for the password twice and for an optional hint,
+                              which is shown in the chat as plain text. restore, tarx and join
+                              see from the manifest that a backup is encrypted and ask for the
+                              password themselves. The file name, note and size stay readable,
+                              and a forgotten password is a lost backup.
+  --limit <n>                 How many backups list shows this run.
+  --search <text>             List only the backups whose file name, note, backup id or
+                              creation day contains this text. Telegram's own index does
+                              the looking, so the whole chat is reached without reading it
+                              message by message — but it matches whole words only:
+                              "projex" finds projex.zip and "proj" finds nothing. A term
+                              with spaces has to be quoted, as --note does.
+  --token                     Log in by pasting a session token. It takes no value on
+                              purpose: a token written on the command line would sit in
+                              "ps" for the whole life of the command, and stay in that
+                              machine's shell history afterwards.
+  --yes                       Upload a batch, delete, or wipe this machine with down,
+                              without being asked to confirm.
+  --verbose                   Show Telegram connection logs for this run.
+  -h, --help                  Show this help.
